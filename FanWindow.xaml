@@ -1,0 +1,14 @@
+<Window x:Class="SysMon.FanWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SysMon"
+        Title="Вентиляторы"
+        Width="900" Height="700"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="#0F1319"
+        Foreground="#E6EAF2"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Ideal">
+    <local:FanView x:Name="View" />
+</Window>

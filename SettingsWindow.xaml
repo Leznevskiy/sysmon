@@ -1,0 +1,279 @@
+﻿<Window x:Class="SysMon.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Настройки SysMon"
+        Width="470" Height="790"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="#0F1319"
+        Foreground="#E6EAF2"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Ideal">
+
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E6EAF2" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#232A35" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="BorderBrush" Value="#2A3140" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#1B2029" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="BorderBrush" Value="#2A3140" />
+            <Setter Property="Padding" Value="4,3" />
+            <Setter Property="Height" Value="24" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E6EAF2" />
+        </Style>
+        <Style TargetType="TextBlock" x:Key="FieldLabel">
+            <Setter Property="Foreground" Value="#9AA4B5" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#1B2029" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="BorderBrush" Value="#2A3140" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border Background="#1B2029" BorderBrush="#2A3140" BorderThickness="1" CornerRadius="3" />
+                            <ContentPresenter Margin="6,0,24,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                              IsHitTestVisible="False" />
+                            <ToggleButton x:Name="Toggle" Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent">
+                                            <Path Data="M 0 0 L 4 4 L 8 0 Z" Fill="#9AA4B5"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Border Background="#1B2029" BorderBrush="#2A3140" BorderThickness="1" CornerRadius="3"
+                                        MinWidth="{TemplateBinding ActualWidth}" MaxHeight="220">
+                                    <ScrollViewer>
+                                        <StackPanel IsItemsHost="True" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="#1B2029" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="Padding" Value="6,3" />
+        </Style>
+
+        <!-- Ползунок в стиле виджета: градиентная заливка, круглый бегунок со свечением, цифра над ним -->
+        <Style x:Key="DarkSlider" TargetType="Slider">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Background="Transparent">
+                            <Border Height="6" VerticalAlignment="Center" Background="#202631" CornerRadius="3" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="6" VerticalAlignment="Center" CornerRadius="3"
+                                                        Margin="0,0,-22,0">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#3DDC84" Offset="0" />
+                                                            <GradientStop Color="#5B9DFF" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent" Height="6" VerticalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="44" Height="40" Focusable="False">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Grid>
+                                                    <Border VerticalAlignment="Top" HorizontalAlignment="Center"
+                                                            Background="#2A3A55" BorderBrush="#3D5A8A" BorderThickness="1"
+                                                            CornerRadius="4" Padding="4,1">
+                                                        <TextBlock Text="{Binding Value, RelativeSource={RelativeSource AncestorType=Slider}, StringFormat={}{0:0}}"
+                                                                   FontSize="9" Foreground="#E6EAF2" />
+                                                    </Border>
+                                                    <Ellipse Width="16" Height="16" VerticalAlignment="Center"
+                                                             Fill="#E6EAF2" Stroke="#0F1319" StrokeThickness="1">
+                                                        <Ellipse.Effect>
+                                                            <DropShadowEffect Color="#5B9DFF" BlurRadius="12" ShadowDepth="0" Opacity="0.9" />
+                                                        </Ellipse.Effect>
+                                                    </Ellipse>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="ОБНОВЛЕНИЕ" FontSize="10" Foreground="#7D8798" Margin="0,0,0,8" />
+
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="62" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Обновление, мс" Style="{StaticResource FieldLabel}"
+                       ToolTip="Влево — чаще (быстрее), вправо — реже" />
+            <Slider x:Name="RefreshSlider" Grid.Column="1" Style="{StaticResource DarkSlider}" Minimum="250" Maximum="5000"
+                    SmallChange="50" LargeChange="500" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox x:Name="RefreshBox" Grid.Column="2" />
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="62" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="В трее, мс" Style="{StaticResource FieldLabel}"
+                       ToolTip="Опрос, когда виджет свёрнут" />
+            <Slider x:Name="TrayRefreshSlider" Grid.Column="1" Style="{StaticResource DarkSlider}" Minimum="1000" Maximum="60000"
+                    SmallChange="500" LargeChange="5000" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox x:Name="TrayRefreshBox" Grid.Column="2" />
+        </Grid>
+
+        <TextBlock Grid.Row="3" Text="ОКНО" FontSize="10" Foreground="#7D8798" Margin="0,0,0,8" />
+
+        <Grid Grid.Row="4" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="62" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Масштаб, %" Style="{StaticResource FieldLabel}" />
+            <Slider x:Name="ScaleSlider" Grid.Column="1" Style="{StaticResource DarkSlider}" Minimum="60" Maximum="250"
+                    SmallChange="5" LargeChange="25" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox x:Name="ScaleBox" Grid.Column="2" />
+        </Grid>
+
+        <Grid Grid.Row="5" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="62" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Ширина, px" Style="{StaticResource FieldLabel}" />
+            <Slider x:Name="WidthSlider" Grid.Column="1" Style="{StaticResource DarkSlider}" Minimum="180" Maximum="600"
+                    SmallChange="5" LargeChange="50" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox x:Name="WidthBox" Grid.Column="2" />
+        </Grid>
+
+        <Grid Grid.Row="6" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="62" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Прозрачность, %" Style="{StaticResource FieldLabel}" />
+            <Slider x:Name="OpacitySlider" Grid.Column="1" Style="{StaticResource DarkSlider}" Minimum="30" Maximum="100"
+                    SmallChange="5" LargeChange="10" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox x:Name="OpacityBox" Grid.Column="2" />
+        </Grid>
+
+        <StackPanel Grid.Row="7">
+            <CheckBox x:Name="TopmostBox" Content="Поверх всех окон" Margin="0,0,0,8" FontSize="11" />
+            <CheckBox x:Name="StartHiddenBox" Content="Запускать свёрнутым в трей" Margin="0,0,0,12" FontSize="11" />
+
+            <TextBlock Text="МОНИТОРИНГ" FontSize="10" Foreground="#7D8798" Margin="0,4,0,8" />
+
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Режим паузы" Style="{StaticResource FieldLabel}" />
+                <ComboBox x:Name="MonitoringModeBox" Grid.Column="1">
+                    <ComboBoxItem Content="авто: пауза при открытии Центра" Tag="auto" />
+                    <ComboBoxItem Content="всегда включён" Tag="always" />
+                    <ComboBoxItem Content="только вручную" Tag="manual" />
+                </ComboBox>
+            </Grid>
+
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Виджет при паузе" Style="{StaticResource FieldLabel}" />
+                <ComboBox x:Name="WidgetWhilePausedBox" Grid.Column="1">
+                    <ComboBoxItem Content="оставить с пометкой «пауза»" Tag="freeze" />
+                    <ComboBoxItem Content="скрыть" Tag="hide" />
+                </ComboBox>
+            </Grid>
+
+            <CheckBox x:Name="StopInTrayBox" Content="Останавливать в трее (если нет активных кривых)"
+                      FontSize="11" Margin="0,0,0,12" />
+
+            <TextBlock Text="Сброс позиции применяется после сохранения." FontSize="10" Foreground="#7D8798" Margin="0,0,0,8" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="8">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <Button Content="Сброс позиции" Click="ResetPosition_Click" />
+                <Button Content="Экспорт…" Click="Export_Click" />
+                <Button Content="Импорт…" Click="Import_Click" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Отмена" Click="Cancel_Click" IsCancel="True" />
+                <Button Content="Сохранить" Click="Save_Click" IsDefault="True" Background="#2A3A55" BorderBrush="#3D5A8A" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>
+

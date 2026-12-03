@@ -1,0 +1,294 @@
+<Window x:Class="SysMon.ControlCenterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Центр управления"
+        Width="900" Height="700"
+        MinWidth="600" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F1319"
+        Foreground="#E6EAF2"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Ideal">
+
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E6EAF2" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#232A35" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="BorderBrush" Value="#2A3140" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#1B2029" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="BorderBrush" Value="#2A3140" />
+            <Setter Property="Padding" Value="4,3" />
+            <Setter Property="Height" Value="24" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E6EAF2" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#1B2029" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="BorderBrush" Value="#2A3140" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border Background="#1B2029" BorderBrush="#2A3140" BorderThickness="1" CornerRadius="3" />
+                            <ContentPresenter Margin="6,0,24,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                              IsHitTestVisible="False" />
+                            <ToggleButton x:Name="Toggle" Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent">
+                                            <Path Data="M 0 0 L 4 4 L 8 0 Z" Fill="#9AA4B5"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Border Background="#1B2029" BorderBrush="#2A3140" BorderThickness="1" CornerRadius="3"
+                                        MinWidth="{TemplateBinding ActualWidth}" MaxHeight="220">
+                                    <ScrollViewer>
+                                        <StackPanel IsItemsHost="True" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="#1B2029" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="Padding" Value="6,3" />
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#9AA4B5" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="ListBox">
+            <Setter Property="Background" Value="#1B2029" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="BorderBrush" Value="#2A3140" />
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#9AA4B5" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4"
+                                Padding="{TemplateBinding Padding}" Margin="0,0,4,0">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#232A35" />
+                                <Setter Property="Foreground" Value="#E6EAF2" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#E6EAF2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" IsItemsHost="True" Margin="0,0,0,10" />
+                            <Border Grid.Row="1" Background="#12161D" CornerRadius="6"
+                                    BorderBrush="#232A35" BorderThickness="1">
+                                <ContentPresenter ContentSource="SelectedContent" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal">
+                <Ellipse Width="7" Height="7" Fill="#5B9DFF" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Text="ЦЕНТР УПРАВЛЕНИЯ" FontSize="12" Foreground="#9AA4B5" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="MonitoringStatusText" Text="Мониторинг работает" FontSize="11"
+                           Foreground="#9AA4B5" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <Button x:Name="StopMonitoringButton" Content="Остановить мониторинг"
+                        Click="StopMonitoring_Click" Margin="0,0,8,0" />
+                <Button x:Name="StartMonitoringButton" Content="Запустить"
+                        Click="StartMonitoring_Click" Margin="0" />
+            </StackPanel>
+        </Grid>
+
+        <TabControl x:Name="Tabs" Grid.Row="1" SelectionChanged="Tabs_SelectionChanged">
+            <TabItem Header="Вентиляторы">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Button Content="Профили вентиляторов…" Click="OpenProfiles_Click"
+                            HorizontalAlignment="Left" Margin="10,8,0,0" />
+                    <Border x:Name="FanHost" Grid.Row="1" Margin="0,6,0,0" Background="Transparent" />
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Питание">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="СХЕМЫ ПИТАНИЯ" FontSize="10" Foreground="#7D8798" Margin="0,0,0,6" />
+                        <ListBox x:Name="SchemeList" Height="300" SelectionChanged="SchemeList_SelectionChanged" />
+                        <Button Content="Обновить список" Click="RefreshSchemes_Click" Margin="0,8,0,0" HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                        <TextBlock x:Name="ActiveSchemeText" Text="—" FontSize="12" Foreground="#9AA4B5"
+                                   TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="70" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="70" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Мин. состояние, %:" Style="{StaticResource FieldLabel}" Margin="0,0,8,0" />
+                            <TextBox x:Name="MinStateBox" Grid.Column="1" Text="5" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="2" Text="Макс. состояние, %:" Style="{StaticResource FieldLabel}" Margin="0,0,8,0" />
+                            <TextBox x:Name="MaxStateBox" Grid.Column="3" Text="100" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="220" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Boost:" Style="{StaticResource FieldLabel}" Margin="0,0,8,0" />
+                            <ComboBox x:Name="BoostBox" Grid.Column="1">
+                                <ComboBoxItem Content="выключен" Tag="0" />
+                                <ComboBoxItem Content="включён" Tag="1" />
+                                <ComboBoxItem Content="агрессивный" Tag="2" />
+                                <ComboBoxItem Content="эффективный" Tag="3" />
+                                <ComboBoxItem Content="эффективный агрессивный" Tag="4" />
+                            </ComboBox>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Применить" Click="ApplyPower_Click" Background="#2A3A55" BorderBrush="#3D5A8A" />
+                            <Button Content="Создать копию «Игровая»" Click="CreateGameScheme_Click" />
+                            <Button Content="Вернуть исходную" Click="RestoreOriginal_Click" Margin="0" />
+                        </StackPanel>
+
+                        <TextBlock x:Name="PowerStatus" FontSize="11" Foreground="#9AA4B5"
+                                   TextWrapping="Wrap" Margin="0,12,0,0" />
+                        <TextBlock x:Name="OriginalText" FontSize="10" Foreground="#7D8798"
+                                   TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Память">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="120" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Всего ОЗУ:" Style="{StaticResource FieldLabel}" Margin="0,0,10,6" />
+                        <TextBlock x:Name="MemTotalText" Grid.Row="0" Grid.Column="1" Text="—" Margin="0,0,0,6" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Свободно:" Style="{StaticResource FieldLabel}" Margin="10,0,10,6" />
+                        <TextBlock x:Name="MemAvailableText" Grid.Row="0" Grid.Column="3" Text="—" Margin="0,0,0,6" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Standby (обычный):" Style="{StaticResource FieldLabel}" Margin="0,0,10,6" />
+                        <TextBlock x:Name="MemStandbyText" Grid.Row="1" Grid.Column="1" Text="—" Margin="0,0,0,6" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Standby (резерв):" Style="{StaticResource FieldLabel}" Margin="10,0,10,6" />
+                        <TextBlock x:Name="MemReserveText" Grid.Row="1" Grid.Column="3" Text="—" Margin="0,0,0,6" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Standby (ядро):" Style="{StaticResource FieldLabel}" Margin="0,0,10,6" />
+                        <TextBlock x:Name="MemCoreText" Grid.Row="2" Grid.Column="1" Text="—" Margin="0,0,0,6" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="Изменённые страницы:" Style="{StaticResource FieldLabel}" Margin="10,0,10,6" />
+                        <TextBlock x:Name="MemModifiedText" Grid.Row="2" Grid.Column="3" Text="—" Margin="0,0,0,6" />
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button Content="Очистить standby" Click="PurgeStandby_Click" Background="#2A3A55" BorderBrush="#3D5A8A" />
+                        <Button Content="Сбросить изменённые страницы" Click="FlushModified_Click" />
+                        <CheckBox x:Name="TrimWorkingSetsBox" Content="обрезать рабочие наборы" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                        <TextBlock Text="Обрезка рабочих наборов — агрессивный режим: приложения после неё могут подгружаться с диска."
+                                   FontSize="10" Foreground="#7D8798" TextWrapping="Wrap" />
+                        <TextBlock x:Name="MemoryStatus" FontSize="11" Foreground="#9AA4B5" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

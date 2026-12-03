@@ -1,0 +1,288 @@
+<UserControl x:Class="SysMon.FanView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Background="#0F1319"
+        Foreground="#E6EAF2"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Ideal">
+
+    <UserControl.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E6EAF2" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#232A35" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="BorderBrush" Value="#2A3140" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#1B2029" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="BorderBrush" Value="#2A3140" />
+            <Setter Property="Padding" Value="4,3" />
+            <Setter Property="Height" Value="24" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E6EAF2" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#1B2029" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="BorderBrush" Value="#2A3140" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border Background="#1B2029" BorderBrush="#2A3140" BorderThickness="1" CornerRadius="3" />
+                            <ContentPresenter Margin="6,0,24,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                              IsHitTestVisible="False" />
+                            <ToggleButton x:Name="Toggle" Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent">
+                                            <Path Data="M 0 0 L 4 4 L 8 0 Z" Fill="#9AA4B5"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Border Background="#1B2029" BorderBrush="#2A3140" BorderThickness="1" CornerRadius="3"
+                                        MinWidth="{TemplateBinding ActualWidth}" MaxHeight="220">
+                                    <ScrollViewer>
+                                        <StackPanel IsItemsHost="True" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="#1B2029" />
+            <Setter Property="Foreground" Value="#E6EAF2" />
+            <Setter Property="Padding" Value="6,3" />
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#9AA4B5" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Ползунок в стиле виджета: градиентная заливка, круглый бегунок со свечением, цифра над ним -->
+        <Style x:Key="DarkSlider" TargetType="Slider">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Background="Transparent">
+                            <Border Height="6" VerticalAlignment="Center" Background="#202631" CornerRadius="3" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="6" VerticalAlignment="Center" CornerRadius="3"
+                                                        Margin="0,0,-22,0">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#3DDC84" Offset="0" />
+                                                            <GradientStop Color="#5B9DFF" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent" Height="6" VerticalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="44" Height="40" Focusable="False">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Grid>
+                                                    <Border VerticalAlignment="Top" HorizontalAlignment="Center"
+                                                            Background="#2A3A55" BorderBrush="#3D5A8A" BorderThickness="1"
+                                                            CornerRadius="4" Padding="4,1">
+                                                        <TextBlock Text="{Binding Value, RelativeSource={RelativeSource AncestorType=Slider}, StringFormat={}{0:0}}"
+                                                                   FontSize="9" Foreground="#E6EAF2" />
+                                                    </Border>
+                                                    <Ellipse Width="16" Height="16" VerticalAlignment="Center"
+                                                             Fill="#E6EAF2" Stroke="#0F1319" StrokeThickness="1">
+                                                        <Ellipse.Effect>
+                                                            <DropShadowEffect Color="#5B9DFF" BlurRadius="12" ShadowDepth="0" Opacity="0.9" />
+                                                        </Ellipse.Effect>
+                                                    </Ellipse>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Column="0">
+            <TextBlock Text="КАНАЛЫ" FontSize="10" Foreground="#7D8798" Margin="0,0,0,6" />
+            <ListBox x:Name="FanList"
+                     Background="#1B2029" Foreground="#E6EAF2"
+                     BorderBrush="#2A3140"
+                     SelectionChanged="FanList_SelectionChanged">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Foreground" Value="#E6EAF2" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Padding" Value="6,4" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+            <TextBlock x:Name="NoFansText"
+                       Text="Управляемых каналов нет: плата не отдаёт ШИМ."
+                       TextWrapping="Wrap" FontSize="11" Foreground="#7D8798"
+                       Margin="0,8,0,0"
+                       Visibility="Collapsed" />
+            <TextBlock Text="Клик по каналу — настройка справа. Переименуй каналы, чтобы понимать, где выдув, вдув или CPU."
+                       TextWrapping="Wrap" FontSize="10" Foreground="#7D8798" Margin="0,8,0,0" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock x:Name="FanTitle" Text="Выбери канал слева" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Имя:" Style="{StaticResource FieldLabel}" Margin="0,0,8,0" />
+                    <TextBox x:Name="NameBox" Grid.Column="1" Margin="0,0,8,0"
+                             ToolTip="Как этот канал называть: выдув задний, вдув передний, CPU…"
+                             KeyDown="NameBox_KeyDown" LostFocus="NameBox_LostFocus" />
+                    <Button Grid.Column="2" Content="Применить имя" Click="ApplyName_Click" Margin="0" />
+                </Grid>
+
+                <Border Background="#1B2029" CornerRadius="4" Padding="10,7" Margin="0,0,0,10">
+                    <TextBlock x:Name="StatusText" Text="—" FontSize="11" Foreground="#9AA4B5" TextWrapping="Wrap" />
+                </Border>
+
+                <TextBlock Text="РУЧНОЕ УПРАВЛЕНИЕ" FontSize="10" Foreground="#7D8798" Margin="0,0,0,6" />
+
+                <Grid Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="62" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="ManualSlider" Grid.Column="0" Style="{StaticResource DarkSlider}"
+                            Minimum="0" Maximum="100" SmallChange="5" LargeChange="10"
+                            VerticalAlignment="Center" Margin="0,0,8,0"
+                            ValueChanged="ManualSlider_ValueChanged" />
+                    <TextBox x:Name="ManualBox" Grid.Column="1" Height="26" Margin="0,0,8,0"
+                             ToolTip="Точный процент" KeyDown="ManualBox_KeyDown" />
+                    <Button Grid.Column="2" Content="авто" Click="Auto_Click" ToolTip="Вернуть управление BIOS" />
+                    <Button x:Name="SpinButton" Grid.Column="3" Content="Покрутить 100 %" Click="Spin_Click"
+                            ToolTip="8 секунд на 100 %, чтобы услышать, какой это вентилятор" />
+                    <Button x:Name="ApplyManualButton" Grid.Column="4" Content="Применить" Click="ApplyManual_Click" Margin="0" />
+                </Grid>
+                <TextBlock Text="Ползунок или число задают процент сразу. «Покрутить» — на 8 секунд 100 %, потом возврат в прежний режим."
+                           FontSize="10" Foreground="#7D8798" Margin="0,0,0,14" TextWrapping="Wrap" />
+
+                <TextBlock Text="КРИВАЯ" FontSize="10" Foreground="#7D8798" Margin="0,0,0,6" />
+
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="62" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Источник:" Style="{StaticResource FieldLabel}" Margin="0,0,8,0" />
+                    <ComboBox x:Name="SourceBox" Grid.Column="1" Margin="0,0,12,0" SelectionChanged="SourceBox_SelectionChanged">
+                        <ComboBoxItem Content="cpu — температура процессора" />
+                        <ComboBoxItem Content="gpu — температура ядра GPU" />
+                        <ComboBoxItem Content="gpu-mem — память GPU" />
+                        <ComboBoxItem Content="свой id датчика" />
+                    </ComboBox>
+                    <TextBlock Grid.Column="2" Text="Гистерезис:" Style="{StaticResource FieldLabel}" Margin="0,0,8,0" />
+                    <TextBox x:Name="HysteresisBox" Grid.Column="3" Text="2" ToolTip="Мёртвая зона, градусы" />
+                </Grid>
+
+                <TextBox x:Name="CustomSourceBox" Height="24" Margin="0,0,0,6"
+                         ToolTip="Точный id датчика из sensors.txt" Visibility="Collapsed" />
+
+                <Grid Margin="0,4,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="62" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="62" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox x:Name="EnabledBox" Grid.Column="0" Content="Включать кривую при запуске" FontSize="11"
+                              VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="Минимум, %:" Style="{StaticResource FieldLabel}" Margin="8,0,6,0" />
+                    <TextBox x:Name="MinPercentBox" Grid.Column="2" Text="20" ToolTip="Ниже этого процента кривая не опустится" />
+                    <TextBlock Grid.Column="3" Text="Шаг, %:" Style="{StaticResource FieldLabel}" Margin="10,0,6,0" />
+                    <TextBox x:Name="MaxStepBox" Grid.Column="4" Text="10" ToolTip="Максимальное изменение за тик" />
+                </Grid>
+
+                <Canvas x:Name="Plot" Width="560" Height="220" Background="#131820"
+                        ClipToBounds="True" HorizontalAlignment="Left"
+                        MouseLeftButtonDown="Plot_MouseLeftButtonDown"
+                        MouseMove="Plot_MouseMove"
+                        MouseLeftButtonUp="Plot_MouseLeftButtonUp"
+                        MouseLeave="Plot_MouseLeave" />
+
+                <TextBlock x:Name="Hint" FontSize="10" Foreground="#7D8798" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Тяни точки мышью. Клик по пустому месту — добавить, правый клик по точке — удалить." />
+
+                <TextBlock x:Name="PreviewText" FontSize="11" Foreground="#5B9DFF" Margin="0,6,0,0" TextWrapping="Wrap" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button x:Name="SaveCurveButton" Content="Сохранить кривую" Click="SaveCurve_Click" Background="#2A3A55" BorderBrush="#3D5A8A" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="DoneButton" Content="Готово" Click="Done_Click" IsDefault="True" Background="#2A3A55" BorderBrush="#3D5A8A" Margin="0" />
+        </StackPanel>
+    </Grid>
+</UserControl>

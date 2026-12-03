@@ -1,0 +1,21 @@
+# сборка
+bin/
+obj/
+dist/
+dist-single/
+.vs/
+
+# локальные данные
+config.json
+config.bak.json
+config.broken-*.json
+profiles/
+selftest-*.txt
+error.log
+sensors.txt
+
+# прочее
+*.user
+*.suo
+Thumbs.db
+desktop.ini
